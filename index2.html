@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora BGX + Relógio Digital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #f8fafc;
+            padding: 16px;
+            user-select: none;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(2, 6, 23, 0.95);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 
+                0 10px 25px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(148, 163, 184, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0ea5e9, #22c55e, #ef4444);
+            border-radius: 24px 24px 0 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: white;
+            box-shadow: 0 4px 8px rgba(14, 165, 233, 0.3);
+        }
+
+        .brand-name {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #38bdf8, #22c55e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .clock-container {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .clock-label {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .clock {
+            font-size: 36px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #f1f5f9;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .clock .blink {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .display-container {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .display-label {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .display {
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid rgba(56, 189, 248, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            font-size: 32px;
+            text-align: right;
+            min-height: 80px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            color: #f1f5f9;
+            font-weight: 300;
+            font-variant-numeric: tabular-nums;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .display:focus {
+            outline: none;
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            padding: 20px 0;
+            font-size: 20px;
+            border: none;
+            border-radius: 16px;
+            background: rgba(30, 41, 59, 0.9);
+            color: #f8fafc;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0);
+            transition: background 0.15s ease;
+        }
+
+        button:active::after {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .number {
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        .number:hover {
+            background: rgba(51, 65, 85, 0.9);
+        }
+
+        .operator {
+            background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+            font-weight: 600;
+        }
+
+        .operator:hover {
+            background: linear-gradient(135deg, #38bdf8 0%, #7dd3fc 100%);
+        }
+
+        .equal {
+            background: linear-gradient(135deg, #22c55e 0%, #4ade80 100%);
+            font-weight: 600;
+            grid-column: span 2;
+        }
+
+        .equal:hover {
+            background: linear-gradient(135deg, #4ade80 0%, #86efac 100%);
+        }
+
+        .clear {
+            background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+            font-weight: 600;
+            grid-column: span 2;
+        }
+
+        .clear:hover {
+            background: linear-gradient(135deg, #f87171 0%, #fca5a5 100%);
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        @media (max-width: 400px) {
+            .app-container {
+                padding: 20px;
+                border-radius: 20px;
+            }
+            
+            .clock {
+                font-size: 32px;
+            }
+            
+            .display {
+                font-size: 28px;
+                padding: 18px;
+            }
+            
+            button {
+                padding: 18px 0;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="brand">
+                <div class="logo">BGX</div>
+                <div class="brand-name">BGX Tech</div>
+            </div>
+        </div>
+        
+        <div class="clock-container">
+            <div class="clock-label">Relógio Digital</div>
+            <div class="clock" id="clock">00:00:00</div>
+        </div>
+        
+        <div class="display-container">
+            <div class="display-label">Calculadora</div>
+            <div class="display" id="display" tabindex="0">0</div>
+        </div>
+        
+        <div class="buttons-grid">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="operator" onclick="addValue('/')">÷</button>
+            
+            <button class="number" onclick="addValue('7')">7</button>
+            <button class="number" onclick="addValue('8')">8</button>
+            <button class="number" onclick="addValue('9')">9</button>
+            <button class="operator" onclick="addValue('*')">×</button>
+            
+            <button class="number" onclick="addValue('4')">4</button>
+            <button class="number" onclick="addValue('5')">5</button>
+            <button class="number" onclick="addValue('6')">6</button>
+            <button class="operator" onclick="addValue('-')">−</button>
+            
+            <button class="number" onclick="addValue('1')">1</button>
+            <button class="number" onclick="addValue('2')">2</button>
+            <button class="number" onclick="addValue('3')">3</button>
+            <button class="operator" onclick="addValue('+')">+</button>
+            
+            <button class="number zero" onclick="addValue('0')">0</button>
+            <button class="number" onclick="addValue('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+        
+        <div class="footer">
+            © 2023 BGX Tech • Calculadora + Relógio Digital
+        </div>
+    </div>
+
+    <script>
+        // Elementos DOM
+        const display = document.getElementById("display");
+        const clockElement = document.getElementById("clock");
+        
+        // Estado da calculadora
+        let currentInput = "0";
+        let lastResult = null;
+        let isNewCalculation = true;
+        
+        // Atualizar o display da calculadora
+        function updateDisplay() {
+            display.textContent = currentInput || "0";
+            
+            // Scroll automático para o final do conteúdo
+            display.scrollLeft = display.scrollWidth;
+        }
+        
+        // Adicionar valor ao display
+        function addValue(value) {
+            // Se for um novo cálculo ou o display estiver com "0", substituir
+            if (isNewCalculation || currentInput === "0") {
+                // Se o valor for um operador e houver um último resultado, usar o último resultado
+                if ("+-*/".includes(value) && lastResult !== null) {
+                    currentInput = lastResult + value;
+                } else {
+                    currentInput = value === "." ? "0." : value;
+                }
+                isNewCalculation = false;
+            } else {
+                // Evitar múltiplos pontos decimais
+                if (value === "." && currentInput.includes(".")) {
+                    // Encontrar o último operador
+                    const lastOperatorIndex = Math.max(
+                        currentInput.lastIndexOf("+"),
+                        currentInput.lastIndexOf("-"),
+                        currentInput.lastIndexOf("*"),
+                        currentInput.lastIndexOf("/")
+                    );
+                    
+                    // Se houver um ponto decimal após o último operador, não adicionar outro
+                    if (lastOperatorIndex === -1) {
+                        return;
+                    } else {
+                        const afterLastOperator = currentInput.substring(lastOperatorIndex + 1);
+                        if (afterLastOperator.includes(".")) {
+                            return;
+                        }
+                    }
+                }
+                
+                currentInput += value;
+            }
+            
+            updateDisplay();
+        }
+        
+        // Limpar display
+        function clearDisplay() {
+            currentInput = "0";
+            lastResult = null;
+            isNewCalculation = true;
+            updateDisplay();
+        }
+        
+        // Calcular resultado
+        function calculate() {
+            try {
+                // Substituir símbolos de operação para eval
+                let expression = currentInput
+                    .replace(/×/g, "*")
+                    .replace(/÷/g, "/")
+                    .replace(/−/g, "-");
+                
+                // Verificar se a expressão termina com operador
+                if (/[+\-*/]$/.test(expression)) {
+                    expression = expression.slice(0, -1);
+                }
+                
+                // Calcular resultado
+                const result = eval(expression);
+                
+                // Verificar se o resultado é válido
+                if (isNaN(result) || !isFinite(result)) {
+                    throw new Error("Resultado inválido");
+                }
+                
+                // Formatar resultado (remover zeros desnecessários)
+                let formattedResult = Number(result.toFixed(10)).toString();
+                
+                // Atualizar estado
+                currentInput = formattedResult;
+                lastResult = formattedResult;
+                isNewCalculation = true;
+                
+                updateDisplay();
+            } catch (error) {
+                currentInput = "Erro";
+                isNewCalculation = true;
+                updateDisplay();
+                
+                // Restaurar após 1 segundo
+                setTimeout(() => {
+                    clearDisplay();
+                }, 1000);
+            }
+        }
+        
+        // Atualizar relógio
+        function updateClock() {
+            const now = new Date();
+            let hours = String(now.getHours()).padStart(2, '0');
+            let minutes = String(now.getMinutes()).padStart(2, '0');
+            let seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            // Adicionar animação de piscar nos dois pontos
+            const blink = now.getSeconds() % 2 === 0 ? ":" : "<span class='blink'>:</span>";
+            
+            clockElement.innerHTML = `${hours}${blink}${minutes}${blink}${seconds}`;
+        }
+        
+        // Inicializar
+        function init() {
+            // Adicionar suporte a teclado
+            document.addEventListener('keydown', function(event) {
+                const key = event.key;
+                
+                // Números
+                if (/[0-9]/.test(key)) {
+                    addValue(key);
+                }
+                // Operadores
+                else if (key === '+') {
+                    addValue('+');
+                }
+                else if (key === '-') {
+                    addValue('-');
+                }
+                else if (key === '*') {
+                    addValue('*');
+                }
+                else if (key === '/') {
+                    event.preventDefault(); // Evitar comportamento padrão
+                    addValue('/');
+                }
+                // Ponto decimal
+                else if (key === '.') {
+                    addValue('.');
+                }
+                // Enter ou = para calcular
+                else if (key === 'Enter' || key === '=') {
+                    calculate();
+                }
+                // Esc ou C para limpar
+                else if (key === 'Escape' || key === 'c' || key === 'C') {
+                    clearDisplay();
+                }
+                // Backspace para apagar último caractere
+                else if (key === 'Backspace') {
+                    if (currentInput.length > 1) {
+                        currentInput = currentInput.slice(0, -1);
+                    } else {
+                        currentInput = "0";
+                        isNewCalculation = true;
+                    }
+                    updateDisplay();
+                }
+            });
+            
+            // Focar no display para permitir entrada por teclado
+            display.focus();
+            
+            // Atualizar o relógio a cada segundo
+            setInterval(updateClock, 1000);
+            updateClock();
+            
+            // Atualizar display inicial
+            updateDisplay();
+        }
+        
+        // Inicializar a aplicação quando a página carregar
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
